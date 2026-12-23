@@ -37,6 +37,20 @@ body.reading #stage,body.reading #hint{visibility:hidden}
 <div id="spot"></div>
 <div id="hand"><svg viewBox="0 0 24 24" fill="#fff6e4" stroke="#4a2c17" stroke-width="1.1" stroke-linejoin="round"><path d="M8.2 12.6V4.2a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5.6a1.5 1.5 0 0 1 3 0v7-3.300a1.450 1.450 0 0 1 2.900 0v6.200c0 4-2.600 7-6.600 7-3.200 0-4.900-1.300-6.300-3.800L4.200 13.200c-.9-1.700 1.200-3 2.400-1.700z"/></svg></div>
 <div id="toast" role="status"></div>
+<style>
+#fin{position:fixed;inset:0;z-index:7;display:grid;align-content:center;justify-items:center;gap:6px;padding:70px 20px 40px;text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .9s,visibility .9s;background:radial-gradient(95% 48% at 50% 46%,#1c0508e6 20%,#1c0508a6 62%,#1c050800)}
+#fin.on{opacity:1;visibility:visible;pointer-events:auto}
+#fin h2{margin:0;font:400 clamp(52px,15vw,104px)/1.2 "Petit Formal Script",cursive;padding:0 .15em;background:linear-gradient(100deg,#c9973f,#fff6d0 18%,#e2ad4e 34%,#fff1b8 50%,#c98f35 66%,#fff6d0 82%,#d9a03c) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3.6s linear infinite}
+@keyframes sh{to{background-position:-220% 0}}
+#fin p{margin:0;max-width:22em;font-size:clamp(20px,5.4vw,27px);line-height:1.4;color:#fff3d6;text-wrap:balance;text-shadow:0 2px 10px #000}
+#fin .by{font:400 clamp(21px,5.6vw,28px)/1.5 "Petit Formal Script",cursive;color:var(--gold);margin-top:6px}
+#fin.on h2,#fin.on p,#fin.on div{animation-fill-mode:both}
+#fin.on h2{animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,sh 3.6s linear infinite}#fin.on p{animation:up .8s .7s both}#fin.on .by{animation-delay:1.5s}#fin.on div{animation:up .8s 2.4s both}
+@keyframes pop{from{transform:scale(.3) rotate(-7deg);opacity:0}}@keyframes up{from{transform:translateY(18px);opacity:0}}
+#fin div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+#fin button{min-height:48px;padding:8px 20px;border:1.5px solid var(--gold);background:#5f0f1d;color:#ffeec6;font-size:17px}#finEnd{background:var(--gold)!important;color:#4d0b17!important}
+</style>
+<div id="fin" role="dialog" aria-label="Message de fin"><h2 id="finT">Bravo !</h2><p>Tu as trouvé les 13 secrets. Toute la vitrine fait la fête pour toi et te souhaite un merveilleux Noël.</p><p class="by">Le chaton, l’ours et <span id="finS"></span></p><div><button id="finEnd">Continuer la fête</button><button id="finAgain">Tout revoir depuis le début</button></div></div>
 <button id="hint" class="off" aria-live="polite"></button>
 <button id="snd" aria-label="Musique" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 
@@ -170,7 +184,7 @@ function initLetter(o) {
     cv('fi', g => { poly(g, tri, '#e6d7b8'); lines(g, [[.05, 0], [.95, 0], [.53, .55], [.5, .57], [.47, .55]]) }) }
   let anims = [], still = false; const run1 = (el, kf, delay, duration, easing = 'linear') => { const a = el.animate(kf, { delay, duration, easing, fill: 'both' }); anims.push(a); return a };
   wax.innerHTML = $('wax0').innerHTML = seal('a', 1) + seal('b', 1); $('seal').insertAdjacentHTML('afterbegin', seal('c'));
-  $('sig').textContent = SIGNATURE; if (POUR) { $('addr').textContent = 'Pour ' + POUR; $('hello').textContent = 'Coucou ' + POUR + ',' }
+  $('sig').textContent = SIGNATURE; $('finS').textContent = SIGNATURE; if (POUR) $('finT').textContent = 'Bravo ' + POUR + ' !'; if (POUR) { $('addr').textContent = 'Pour ' + POUR; $('hello').textContent = 'Coucou ' + POUR + ',' }
   $('txt').querySelectorAll('p').forEach(p => { const t = p.textContent.replace(/ ([:!?;])/g, '\u00a0$1').split(' '); p.textContent = ''; t.forEach((w, i) => { const s = document.createElement('span'); s.textContent = w; p.append(s, i < t.length - 1 ? ' ' : ''); words.push(s) }) });
   const paw = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5" ry="4.200"/><ellipse cx="5" cy="10.500" rx="2" ry="2.800"/><ellipse cx="9.500" cy="6.500" rx="2" ry="3"/><ellipse cx="14.500" cy="6.500" rx="2" ry="3"/><ellipse cx="19" cy="10.500" rx="2" ry="2.800"/></svg>';
   $('paws').innerHTML = paw.repeat(9); const ps = [...$('paws').children]; ps.forEach((p, i) => { p.style.left = 2 + i * 10.6 + '%'; p.style.top = (i % 2 ? 36 : 6) + Math.sin(i) * 5 + 'px'; p.style.transform = `rotate(${78 + Math.sin(i * 2) * 14}deg)` });
